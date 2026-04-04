@@ -1,60 +1,83 @@
-#Завдання 1 
+import turtle
+import time
 
-# def find_min(a, b, c):
-#     min = a
+def sierpinski_curve(depth, length, angle):
+    """Рекурсивна функція для кривої Серпінського"""
+    if depth == 0:
+        turtle.forward(length)
+    else:
+        sierpinski_curve(depth - 1, length, -angle)
+        turtle.left(angle)
+
+        sierpinski_curve(depth - 1, length, angle)
+        turtle.left(angle)
+
+        sierpinski_curve(depth - 1, length, -angle)
+
+def measure_execution_times(max_depth, length):
+    """Вимірює час малювання для різних глибин"""
+    times = []
+    turtle.tracer(0, 0)
+
+    for current_depth in range(max_depth + 1):
+        turtle.clear()
+        turtle.penup()
+        turtle.goto(-200, 0)
+        turtle.pendown()
+        turtle.setheading(0)
+
+        start_time = time.perf_counter()
+        sierpinski_curve(current_depth, length, 60)
+        turtle.update()
+        end_time = time.perf_counter()
+
+        times.append(end_time - start_time)
+
+    return times
+
+def draw_graph(times):
+    """Малює графік часу з підписом над точками"""
+    turtle.clear()
+    turtle.tracer(1, 10)
+
+    start_x, start_y = -200, -200
+    max_time = max(times) if max(times) > 0 else 1
+    graph_width, graph_height = 400, 300
+
+   
+    turtle.penup()
+    turtle.goto(start_x, start_y)
+    turtle.pendown()
+    turtle.forward(graph_width)
+
+    turtle.penup()
+    turtle.goto(start_x, start_y)
+    turtle.setheading(90)
+    turtle.pendown()
+    turtle.forward(graph_height)
+
     
-#     if b < min:
-#         min = b
-#     if c < min:
-#         min = c
+    turtle.setheading(0)
+    x_step = graph_width / (len(times) - 1) if len(times) > 1 else graph_width
+
+    turtle.penup()
+    for i, t in enumerate(times):
+        x = start_x + i * x_step
+        y = start_y + (t / max_time) * (graph_height - 50)
+
+        turtle.goto(x, y)
+        turtle.pendown()
+        turtle.dot(8, "blue")
+        turtle.penup()
+
         
-#     print(min)
+        turtle.goto(x, y + 15)
+        turtle.write(f"{t:.3f}s", align="center", font=("Arial", 10, "normal"))
 
-# find_min(5, 2, 8)
+    turtle.update()
 
-#Завдання 2
-
-# def reverse_string(s):
-#     reversed_str = ""
-#     for char in s:
-#         reversed_str = char + reversed_str
-#     return reversed_str
-
-# print(reverse_string("hello"))
-
-#Завдання 3
-
-# def is_palindrome(word):
-#     left = 0
-#     right = len(word) - 1
-
-#     while left < right:
-#         if word[left] != word[right]:
-#           return  print("not palindrom")
-#         left += 1
-#         right -= 1
-
-#     print("palindrom") 
-
-# is_palindrome("фвіва")
-
-#Завдання 4
-
-def quicksort(arr):
-    if len(arr) <= 1:
-        return arr
-    
-    pivot = arr[len(arr) // 2]
-    
-    left = [x for x in arr if x < pivot]
-    middle = [x for x in arr if x == pivot]
-    right = [x for x in arr if x > pivot]
-    
-    return quicksort(left) + middle + quicksort(right)
-
-
-numbers = [5, 3, 8, 4, 2, 7, 1, 6]
-
-sorted_numbers = quicksort(numbers)
-
-print("sorted array", sorted_numbers)
+if __name__ == "__main__":
+    screen = turtle.Screen()
+    times = measure_execution_times(10, 5)  
+    draw_graph(times)
+    screen.mainloop()
